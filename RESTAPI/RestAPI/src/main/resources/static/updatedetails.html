@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+	$(document).ready(function() {
+
+		loaduser();
+		$("#sub").click(function(e) {
+			e.preventDefault();
+			updateuser();
+		});
+
+	});
+
+	function loaduser() {
+		const urlparam = new URLSearchParams(window.location.search);
+		const id = urlparam.get("id");
+		
+
+		$.ajax({
+
+			url : "/get/" + id,
+			type : "GET",
+			contentType : "application/json",
+			success : function(employee) {
+				
+				//below code is for if we have large number of fields
+				
+				for(let key in employee)
+					{
+						if(employee.hasOwnProperty(key))
+							{
+								$("#"+key).val(employee[key]);
+							}
+					}
+				// below code is for if we have limited fileds 
+				/* $("#id").val(employee.id), 
+				$("#name").val(employee.name), 
+				$("#email").val(employee.email), 
+				$("#age").val(employee.age) */
+				
+				
+				// while updating specific field original data check first and update only those fields which are not match originaldata
+			//buit-in object setter()    key           JS object to json string 	
+				localStorage.setItem("OriginalStudent",JSON.stringify(employee));
+			},
+
+			error : function(error) {
+				alert("User not found");
+			}
+
+		});
+
+	}
+	
+	//below function is for update data using PUT method
+	
+	/* function updateuser()
+	{
+		let emp={
+				id: $("#id").val(),
+				name: $("#name").val(),
+				email: $("#email").val(),
+				age: $("#age").val()};
+		
+		$.ajax({
+			
+			url: "/update",
+			type: "PUT",
+			contentType: "application/json",
+			data: JSON.stringify(emp),
+			success: function(response)
+			{
+				alert(response);
+				window.location.href="showData.html";
+			}
+			
+		});
+	} */
+	
+	
+	//below function is update data using PATCH method
+	function updateuser()
+	{
+		let form=$("#update");         		//here we get element having id update
+		let formData=new FormData(form[0]); 		// here we get data/inputs present in elements of id update means form data
+		
+		//  .entries() is used to convert array in [key,value] pair of iterator(here we use map)
+		
+		//	Object.FromEntries() is used to convert array of [key, value] into object means array-->object
+		 
+		
+		let currentData=Object.fromEntries(formData.entries()); 
+			
+			
+			// We convert the JSON string into JSON object
+		   //variable    conversion in JSON object(built-in object. setter(key that used to store original data in loaduser function))
+		let originalData=JSON.parse(localStorage.getItem("OriginalStudent"));
+		
+			//define one empty array which store the field data which not match with existing data 
+		let updatedData={};
+		
+		for(let key in currentData)
+			{
+				if(currentData[key] !==originalData[key])
+					{
+						updatedData[key]=currentData[key];
+					}
+			}
+		
+		$.ajax({
+			
+			url: "/update/"+$("#id").val(),
+			type: "PATCH",
+			contentType: "application/json", 
+			
+			// this step is used to send data to controller,
+			data: JSON.stringify(updatedData),			 // in controller we get data in JSON String and then we convert it in JAVA object using @ReqeustBody	
+			success: function(response)
+			{
+				alert(response);
+				window.location.href="showData.html";  		//after successfull udpate we will redirect on showData.html
+			},
+			error: function(error)
+			{
+				console.log("Error is:" +error.responseText);
+				alert("Not Updated");
+			}
+			
+			
+			
+		});
+	}
+</script>
+
+
+
+</head>
+<body>
+	<form id="update">
+		<input type="hidden" name="id" id="id"><br>
+		<br> <input type="text" name="name" id="name"><br>
+		<br> <input type="text" name="email" id="email"><br>
+		<br> <input type="text" name="age" id="age"><br>
+		<br> <input type="submit" name="submit" value="Update"
+			id="sub"><br>
+		<br>
+
+		<h1 id="result"></h1>
+	</form>
+</body>
+</html>
