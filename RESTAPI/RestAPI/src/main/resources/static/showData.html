@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+	$(document).ready(function() {
+
+		loaduser();
+		//searchname();
+		$("#add").click(function(){
+			
+			window.location.href="index.html";
+		});
+
+	});
+	
+	
+	
+	function update(id)
+	{
+		alert(id);
+		window.location.href="updatedetails.html?id="+id;	
+	}
+	function deleteuser(id)
+	{
+		alert(id);
+		$.ajax({
+			
+			url: "/delete/"+id,
+			type: "Delete",
+			success: function(response)
+			{
+				alert(response);
+				window.location.href="showData.html";
+			}
+			
+			
+		});
+		
+	}
+
+	function loaduser() {
+		 $.ajax({
+			
+			 
+	            url: "/show",  
+	            type: "GET",
+	            success: function(data){
+	            	
+	                
+
+	                let rows = "";
+	               
+	                $.each(data, function(index, user) {
+	                	
+	                    rows += "<tr>";
+	                    rows += "<td>" + user.id + "</td>";
+	                    rows += "<td>" + user.name + "</td>";
+	                    rows += "<td>" + user.email + "</td>";
+	                    rows += "<td>" + user.age + "</td>";
+	                    rows += "<td><button onclick='update("+user.id+")'>Update</button></td>";
+	                    rows += "<td><button onclick='deleteuser("+user.id+")'>Delete</button></td>";
+	                            
+	                    rows += "</tr>";
+	                });
+
+	               
+	                $("#tbody").html(rows);
+	            },
+
+			error : function(xhr, status, error) {
+				$("#result").text("Error: " + xhr.responseText);
+
+			}
+
+		});
+
+	}
+	
+	
+	function searchname(str)
+	{
+			
+						
+						
+						$.ajax({
+							
+							url: "/search?name="+str,
+							type:"GET",
+							success: function(data)
+							{
+								let rows="";
+								$.each(data,function(index,user){
+									
+									rows+="<tr>";
+									rows+="<td>"+user.id+"</td>";
+									rows+="<td>"+user.name+"</td>";
+									rows+="<td>"+user.email+"</td>";
+									rows+="<td>"+user.age+"</td>";
+									rows+="<td><button onclick='update("+user.id+")'>Update</button></td>";
+									rows+="<td><button onclick='deleteuser("+user.id+")'>Delete</button></td>";
+						
+									rows+="</tr>";
+									
+								});
+								
+								$("#tbody").html(rows);
+								
+							},
+							error: function(error)
+							{
+								console.log(error);
+							}
+							
+							
+						});
+			
+	}
+</script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #333;
+    }
+
+    table {
+        width: 80%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background: #fff;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    thead {
+        background: #007bff;
+        color: white;
+    }
+
+    th, td {
+        padding: 12px 15px;
+        text-align: center;
+    }
+
+    th {
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    tbody tr {
+        border-bottom: 1px solid #ddd;
+        transition: 0.3s;
+    }
+
+    tbody tr:hover {
+        background-color: #f1f1f1;
+        transform: scale(1.01);
+    }
+
+    tbody tr:nth-child(even) {
+        background-color: #fafafa;
+    }
+    
+    input{
+    	width:80%;
+    }
+
+</style>
+</head>
+<body>
+<button id="add">Add New</button><br><br>
+Search:&nbsp;<input type="text" id="search" onkeyup="searchname(this.value)">
+	<table>
+		<thead>
+			<tr>
+				<th>Id</th>
+				<th>Name</th>
+				<th>Email</th>
+				<th>Age</th>
+				<th>Update</th>
+				<th>Delete</th>
+
+			</tr>
+		</thead>
+		<tbody id="tbody">
+
+
+		</tbody>
+
+	</table>
+	<div>
+	<button id="previous">Previous</button>
+	<span>Page: <span id="current">1</span></span>
+	<button id="next">Next</button>
+	</div>
+</body>
+</html>

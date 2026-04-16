@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function(){
+	
+	$("#sub").click(function(e){
+		e.preventDefault();
+		
+		saveuser();
+	});
+	
+	$("#show").click(function(){
+		
+		
+		window.location.href="showData.html";
+	});
+	
+	
+	
+});
+
+
+function saveuser()
+{
+	let employee={
+			
+			name: $("#name").val(),
+			email: $("#email").val(),
+			age: $("#age").val()};
+	
+	$.ajax({
+		
+		url: "/register",
+		type: "POST",
+		contentType: "application/json",
+		data: JSON.stringify(employee),
+		success: function(response){
+			alert(response);
+			$("#result").text(response);
+			
+			
+			
+		},
+		error: function(error) {
+            $("#result").text("Error: " +error );
+		}
+		
+		
+		
+	});
+	
+	
+	
+	
+	}
+
+
+
+
+
+</script>
+</head>
+<body>
+<form id="empform">
+<input type="text" name="name" id="name"><br><br>
+<input type="text" name="email" id="email"><br><br>
+<input type="text" name="age" id="age"><br><br>
+<input type="submit" name="submit" id="sub"><br><br>
+
+<h1 id="result"></h1>
+</form>
+<button id="show">Show All Data</button>
+</body>
+</html>
